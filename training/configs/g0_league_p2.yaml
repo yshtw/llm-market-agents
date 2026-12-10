@@ -1,0 +1,34 @@
+# Gate run G0, phase-2 shape: first contact with the real LLM agents. One seed x 5
+# rotations of the `anchors` mix (our oracle, the reference agents, the base model),
+# all 5 markets in parallel on one vLLM server; full trajectories kept.
+name: g0_league_p2
+phase: 2
+seed: 0
+seeds: 1
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  anchors:
+    sellers:
+    - agent: agents/_ta/seller
+      count: 5
+    buyers:
+    - oracle: buyer
+      id: oracle_buyer
+    - agent: agents/_ta/buyer
+      count: 3
+    - agent: agents/example_student/buyer
+      count: 3
+    - scripted: greedy_buyer
+      id: greedy_buyer
+      owner: league
+      count: 2
+    - scripted: zi_buyer
+      id: zi_buyer
+      owner: league
+parallel_markets: 5
+max_workers: 15
+save_trajectories: true

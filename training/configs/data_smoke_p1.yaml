@@ -1,0 +1,17 @@
+# Small phase-1-shape trajectory set for the pipeline smoke test (oracle seller among reference
+# sellers, vs reference buyers; reference LLM agents replaced by the engine's rule-based stand-ins).
+#   python -m training.data.gen_trajectories --config training/configs/data_smoke_p1.yaml --out <dir>
+name: data_smoke_p1
+phase: 1
+seed: 0
+seeds: 1
+mock_llm: true
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+save_trajectories: true
+sellers:
+  - {oracle: seller, id: oracle_seller}
+  - {agent: agents/_ta/seller, lora: null, count: 4}
+buyers:
+  - {agent: agents/_ta/buyer, lora: null, count: 10}

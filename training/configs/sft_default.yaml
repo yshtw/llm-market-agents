@@ -1,0 +1,23 @@
+# Default LoRA SFT on oracle distillation data (one role per run: point train/val at a
+# dataset rendered with --roles seller or --roles buyer).
+#   python -m training.train.sft --config training/configs/sft_default.yaml \
+#       --train <ds>/train.jsonl --val <ds>/val.jsonl --out <dir>
+base_model: Qwen/Qwen3.5-4B
+base_model_name: Qwen/Qwen3.5-4B
+thinking: false              # must match agent.yaml `reasoning`
+max_len: 24576               # longer examples lose their oldest history turns (as the engine does)
+r: 32
+alpha: 64
+dropout: 0.05
+lr: 1.0e-4
+warmup: 0.05
+schedule: cosine
+epochs: 3
+batch_tokens: 24576          # padded tokens per micro-batch (~1 long example)
+grad_accum: 16               # micro-batches per optimizer step
+max_grad_norm: 1.0
+wait_weight: null            # e.g. 0.3 to down-weight `wait` targets
+seed: 0
+eval_every: 50
+eval_limit: 200
+save_best: true

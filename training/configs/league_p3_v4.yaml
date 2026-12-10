@@ -1,0 +1,36 @@
+# milestone 2 candidates in the Phase-3-like league (pair with jobs 94-96 / 103 / 109): `_v4` seller
+# (aggregated DAgger incl. Phase-3 states, job 115) and `_v4` buyer (g4 teacher, job 112) next
+# to the milestone 1 v2 final (seller v1, buyer `_v3` = agents/final), the g4 oracle and greedy.
+# Decision: a `_v4` seat replaces the final seat only if it ranks above it on the public items
+# and on random items (611, 612), with no rise in below-cost / invalid counts.
+name: league_p3_v4
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  p3v4:
+    sellers:
+    - {agent: agents/_v4/seller, owner: student, count: 1}
+    - {agent: agents/final/seller, owner: league, count: 1}
+    - {agent: agents/_v0/seller, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_seller_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/seller, owner: ta, count: 1}
+    buyers:
+    - {agent: agents/_v4/buyer, owner: student, count: 1}
+    - {agent: agents/final/buyer, owner: league, count: 1}
+    - oracle: buyer
+      id: ob_g4
+      params:
+        expect_frac: 1.0
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_buyer_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/buyer, count: 5}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

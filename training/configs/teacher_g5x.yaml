@@ -1,0 +1,41 @@
+# Follow-up to teacher_g5 (11-27, after an external review):
+#  buyers: ob_g4t0 = g4 with tie_band 0 only (isolates the label-noise knob; jobs 21-29 tuned
+#          tie_band in P2 only, where 0.5/0.5 led 0/1.0 by ~$3, within 1 se); ob_g5d = the
+#          reviewer's "ob_fast_c05" (expect 1.0, tie 0, crowd 0.5, patience 1.0, p_low 0.05);
+#          g5b (this repo's closest, p_low 0.25, no haggle), g4 and greedy as references.
+#  sellers: the P1-4 tactics never tested live: low_grade last_rounds and room_post floor,
+#          (room post + undercut just below the proposed floor) next to the oracle default seller.
+#          Exactly 5 sellers: items are dealt one bundle per seller seat and markets rotate once
+#          per seller, so a 6th seat would make 6x10 markets unlike the evaluation's 5x10. Only 2 sellers
+#          (ta_seller_custom, _ta) read the room, so a null room_floor result means "no effect on
+#          reference sellers", not "no effect on other LLM sellers".
+name: teacher_g5x
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  g5x:
+    sellers:
+    - {oracle: seller, id: os_default}
+    - {oracle: seller, id: os_lowlast, params: {low_grade: last_rounds}}
+    - {oracle: seller, id: os_roomfloor, params: {room_post: floor, floor_undercut: true}}
+    - {agent: training/configs/agents/ta_seller_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/seller, owner: ta, count: 1}
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - {oracle: buyer, id: ob_g4, params: {expect_frac: 1.0}}
+    - {oracle: buyer, id: ob_g4t0, params: {expect_frac: 1.0, tie_band: 0.0}}
+    - {oracle: buyer, id: ob_g5d, params: {expect_frac: 1.0, tie_band: 0.0, crowd: 0.5, p_low: 0.05, patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}}}
+    - {oracle: buyer, id: ob_g5b, params: {expect_frac: 1.0, tie_band: 0.0, haggle: false, patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}}}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_buyer_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/buyer, count: 3}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

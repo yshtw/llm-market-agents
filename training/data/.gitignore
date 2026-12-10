@@ -1,0 +1,4 @@
+# generated data (trajectories, rendered datasets, training outputs): regenerate, do not commit
+runs/
+datasets/
+sft_runs/

@@ -1,0 +1,37 @@
+# Phase-1 league (sellers graded) in mock form: reference LLM agents and LLM student agents are
+# replaced by the engine's rule-based stand-ins, so this runs without a GPU. In graded
+# phase 1 most markets are 5 student sellers vs 10 reference buyers and only a few hold a reference
+# seller anchor; the mixes cover both, plus self-play.
+name: league_p1_mock
+phase: 1
+seed: 0
+seeds: 3
+mock_llm: true
+standins: true
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  anchors:                    # a market that holds the reference seller anchors
+    sellers:
+      - {oracle: seller, id: oracle_seller}
+      - {agent: agents/_ta/seller, lora: null, count: 3}
+      - {agent: agents/example_student/seller, lora: null, count: 1}      # base model
+    buyers: [{agent: agents/_ta/buyer, lora: null, count: 10}]
+  class:                      # five "students", no anchors (most graded markets)
+    sellers:
+      - {oracle: seller, id: oracle_seller}
+      - {agent: agents/example_student/seller, lora: null, count: 1}
+      - {agent: training/configs/agents/ta_seller_custom/agent.yaml, lora: null, count: 1}
+      - {scripted: list_seller, id: list_seller, owner: league}
+      - {scripted: zi_seller, id: zi_seller, owner: league}
+    buyers: [{agent: agents/_ta/buyer, lora: null, count: 10}]
+  selfplay:                   # our seller against oracle variants
+    sellers:
+      - {oracle: seller, id: oracle_seller}
+      - {oracle: seller, id: rival_cheap, params: {start_frac: {monopoly: 0.75, oligopoly: 0.7, scarce: 0.8, balanced: 0.65, competitive: 0.6}}}
+      - {oracle: seller, id: rival_undercut, params: {undercut_kinds: [competitive, balanced, scarce, oligopoly]}}
+      - {oracle: seller, id: rival_slow, params: {stale_turns: 6, step: 0.2}}
+      - {oracle: seller, id: rival_offers, params: {proactive_round: 3}}
+    buyers: [{agent: agents/_ta/buyer, lora: null, count: 10}]

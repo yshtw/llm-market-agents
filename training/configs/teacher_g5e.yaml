@@ -1,0 +1,68 @@
+# Finalist head-to-head buyer teacher showdown (11-27, after g5 30-mkt & g5x 30-mkt):
+#   ob_g5c  g5 winner (pat 0.9->1.0, crowd 0.0, p_low 0.25, tie 0): +$2.90 vs greedy (30 mkts)
+#   ob_g5d  g5x winner (pat 1.0, crowd 0.5, p_low 0.05, tie 0): -$1.91 vs greedy, +$13.44 vs g4
+#   ob_g5e  hybrid (pat 0.9->1.0, crowd 0.5, p_low 0.05, tie 0)
+#   ob_g5f  g5c + p_low 0.05 (pat 0.9->1.0, crowd 0.0, p_low 0.05, tie 0)
+#   ob_g4t0 deterministic g4 defensive hedge (default pat, crowd 0.5, p_low 0.25, tie 0)
+# Exact 5x10 evaluation shape, same 5-seller P3 mix as teacher_g5. Picks the 3 modes for _v6.
+name: teacher_g5e
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  g5e:
+    sellers:
+    - {agent: agents/final/seller, owner: student, count: 1}
+    - {agent: agents/_v4/seller, owner: league, count: 1}
+    - {agent: agents/_v0/seller, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_seller_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/seller, owner: ta, count: 1}
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - oracle: buyer
+      id: ob_g5c
+      params:
+        expect_frac: 1.0
+        crowd: 0.0
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - oracle: buyer
+      id: ob_g5d
+      params:
+        expect_frac: 1.0
+        crowd: 0.5
+        tie_band: 0.0
+        p_low: 0.05
+        haggle: false
+        patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}
+    - oracle: buyer
+      id: ob_g5e
+      params:
+        expect_frac: 1.0
+        crowd: 0.5
+        tie_band: 0.0
+        p_low: 0.05
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - oracle: buyer
+      id: ob_g5f
+      params:
+        expect_frac: 1.0
+        crowd: 0.0
+        tie_band: 0.0
+        p_low: 0.05
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - {oracle: buyer, id: ob_g4t0, params: {expect_frac: 1.0, tie_band: 0.0}}
+    - {agent: agents/_ta/buyer, count: 3}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

@@ -1,0 +1,11 @@
+# The reference seller LoRA played with our own persona: a third-party-like opponent for league
+# runs. owner ta (needed to load a rank-64 LoRA): in phase 1 / 2 configs it would count as an
+# anchor, so use it there only on the non-graded side. Needs the reference LoRA weights
+# (python scripts/download_ta_loras.py) and a vLLM server, unless `lora: null` + mock_llm.
+id: ta_seller_custom
+role: seller
+owner: ta          # rank-64 reference LoRA: the harness loads it only for owner ta
+model: ta
+reasoning: true
+lora: ../../../../agents/_ta/seller/checkpoint
+personas: [persona_1.md]

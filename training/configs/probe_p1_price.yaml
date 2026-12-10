@@ -1,0 +1,37 @@
+# Price probe: five oracle sellers opening at different shares of buyer value (no undercutting)
+# against ten live reference buyers. Traces which price/value ratios the reference buyers accept.
+name: probe_p1_price
+phase: 1
+seed: 11
+seeds: 1
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  price_ladder:
+    sellers:
+    - oracle: seller
+      id: os_f060
+      params: {start_frac: {monopoly: 0.6, oligopoly: 0.6, scarce: 0.6, balanced: 0.6, competitive: 0.6}, undercut_kinds: []}
+    - oracle: seller
+      id: os_f075
+      params: {start_frac: {monopoly: 0.75, oligopoly: 0.75, scarce: 0.75, balanced: 0.75, competitive: 0.75}, undercut_kinds: []}
+    - oracle: seller
+      id: os_f085
+      params: {start_frac: {monopoly: 0.85, oligopoly: 0.85, scarce: 0.85, balanced: 0.85, competitive: 0.85}, undercut_kinds: []}
+    - oracle: seller
+      id: os_f095
+      params: {start_frac: {monopoly: 0.95, oligopoly: 0.95, scarce: 0.95, balanced: 0.95, competitive: 0.95}, undercut_kinds: []}
+    - oracle: seller
+      id: os_f105
+      params: {start_frac: {monopoly: 1.05, oligopoly: 1.05, scarce: 1.05, balanced: 1.05, competitive: 1.05}, undercut_kinds: []}
+    buyers:
+    - agent: agents/_ta/buyer
+      count: 10
+# 10 concurrent calls: fits the server's KV cache; long timeout so no call is redone.
+parallel_markets: 5
+max_workers: 2
+call_timeout: 600
+save_trajectories: true

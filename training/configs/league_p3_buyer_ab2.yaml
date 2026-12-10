@@ -1,0 +1,53 @@
+# Buyer A/B round 2 (after job 100: greedy 182 > oracle no-patience 162-165 > default 155 >
+# LoRA 151). Which remaining oracle component costs vs greedy? All variants have no patience,
+# crowd 0, tie 0 (= ob_impatient) plus: g1 kind_weight 1 and p_low 0 (rank by plain gain like
+# greedy, no low-grade discount); g2 = g1 and no haggle / offer_vs_board off.
+name: league_p3_buyer_ab2
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  p3ab2:
+    sellers:
+    - {agent: agents/final/seller, owner: student, count: 1}
+    - {agent: agents/_v0/seller, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_seller_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/seller, owner: ta, count: 1}
+    - {agent: agents/example_student/seller, owner: league, count: 1}
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - oracle: buyer
+      id: ob_impatient
+      params:
+        patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}
+        crowd: 0.0
+        tie_band: 0.0
+    - oracle: buyer
+      id: ob_g1
+      params:
+        patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}
+        crowd: 0.0
+        tie_band: 0.0
+        kind_weight: {monopoly: 1.0, oligopoly: 1.0, scarce: 1.0, balanced: 1.0, competitive: 1.0}
+        p_low: 0.0
+    - oracle: buyer
+      id: ob_g2
+      params:
+        patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}
+        crowd: 0.0
+        tie_band: 0.0
+        kind_weight: {monopoly: 1.0, oligopoly: 1.0, scarce: 1.0, balanced: 1.0, competitive: 1.0}
+        p_low: 0.0
+        haggle: false
+        offer_vs_board: false
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - {agent: agents/_ta/buyer, count: 5}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

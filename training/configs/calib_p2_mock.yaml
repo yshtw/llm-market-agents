@@ -1,0 +1,39 @@
+# Mock calibration of g0_league_p2_c10.yaml: LLM seats replaced by the fitted stand-ins
+# (training/configs/standins.yaml), 3 seeds.
+name: calib_p2_mock
+phase: 2
+seed: 0
+seeds: 3
+mock_llm: true
+standins: true
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  anchors:
+    sellers:
+    - agent: agents/_ta/seller
+      lora: null
+      count: 5
+    buyers:
+    - oracle: buyer
+      id: oracle_buyer
+    - agent: agents/_ta/buyer
+      lora: null
+      count: 3
+    - agent: agents/example_student/buyer
+      lora: null
+      count: 3
+    - scripted: greedy_buyer
+      id: greedy_buyer
+      owner: league
+      count: 2
+    - scripted: zi_buyer
+      id: zi_buyer
+      owner: league
+# Concurrent calls = parallel_markets x max_workers = 10: fits the server's KV cache
+# (226k tokens on a 24 GB card) without thrashing; long timeout so no call is retried.
+parallel_markets: 5
+max_workers: 2
+save_trajectories: true

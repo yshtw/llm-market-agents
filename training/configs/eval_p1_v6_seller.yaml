@@ -1,0 +1,22 @@
+# Phase-1 (reference-buyer) safety & anchor-grade evaluation of Seller _v6 (p1 HIGH_RAISE + p2 FAST_UNDERCUT)
+# with all 3 reference seller anchors so Phase-1 grade is computed directly. Exact 5x10 shape, items 411.
+name: eval_p1_v6_seller
+phase: 1
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  anchors:
+    sellers:
+    - {agent: agents/_v6/seller, owner: student, count: 2}
+    - {agent: agents/_ta/seller, count: 3}
+    buyers:
+    - {agent: agents/_ta/buyer, count: 10}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

@@ -1,0 +1,4 @@
+# θ of the oracle agents (training/oracle/params.py lists every knob with its default).
+# Empty sections = the defaults. Per-kind maps are merged key by key over the defaults.
+seller: {}
+buyer: {}

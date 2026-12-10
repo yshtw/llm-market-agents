@@ -1,0 +1,15 @@
+# Training pipeline (training/data, training/train). Tested: Python 3.12.
+# GPU box: the shared venv already has torch 2.11 (cu126), transformers 5.22.1, peft 0.21.2.
+# Local tests (CPU, no GPU): uv venv --python 3.12 /tmp/train-venv &&
+#   VIRTUAL_ENV=/tmp/train-venv uv pip install -r training/requirements-train.txt
+openai>=1.40
+pydantic>=2.7
+pyyaml>=6.0
+jinja2
+transformers==5.22.1
+peft==0.21.2
+safetensors
+numpy
+torch            # CPU build is enough for the tests; the chat-template tests need no torch
+pytest
+# optional, CUDA only (much faster Qwen3.5 linear attention): flash-linear-attention causal-conv1d

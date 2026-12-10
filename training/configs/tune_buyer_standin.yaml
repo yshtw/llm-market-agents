@@ -1,0 +1,18 @@
+# Buyer θ search on the phase-2 mock league with fitted reference stand-ins; worst-case raw.
+name: tune_buyer_standin
+sim: training/configs/league_p2_mock.yaml
+role: buyer
+targets: [oracle_buyer]
+objective: maximin_raw
+candidates: 32
+seed: 1
+rungs: [1, 2, 4]
+space:
+  patience.competitive: {choice: [[0.6, 1.0], [0.7, 1.0], [0.8, 1.0], [0.9, 1.0]]}
+  patience.balanced: {choice: [[0.7, 1.0], [0.8, 1.0], [0.9, 1.0]]}
+  patience.monopoly: {choice: [[0.8, 1.0], [0.9, 1.0], [1.0, 1.0]]}
+  expect_frac: [0.4, 0.9]
+  p_low: [0.0, 0.5]
+  crowd: {choice: [0.0, 0.5, 1.0, 2.0]}
+  tie_band: {choice: [0.0, 0.05, 0.1, 0.2]}
+  haggle: {choice: [true, false]}

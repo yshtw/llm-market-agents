@@ -1,0 +1,66 @@
+# Paired 3-mode deterministic seller specification for _v6 (2026-11-28).
+# Evidence: jobs 160 (pub), 161 (611), 162 (612) — 30 markets / 6 rotation-balanced economies:
+#   - os_raise: $452.75 (#1 pooled, +$19.49 vs os_default, +$27.42 vs final v1, 5/6 econ wins)
+#   - os_cut:   $444.48 (#1 on pub at $499.44, +$24.14 vs os_default / +$36.04 vs v1, 4/6 wins)
+#   - os_default: $433.27 (proven P1 anchor: 2.3-2.7x median reference)
+# Counterfactual audit (600 states): 86.3% divergence across modes (74.8% / 85.2% / 85.8% pairwise).
+# Single source of truth for BOTH training/data/modes.py build-dataset AND write-personas / check-personas.
+role: seller
+modes:
+  - name: high_raise
+    tag: HIGH_RAISE
+    # os_raise: high opening extraction + dynamic hot-item raise (+10%) + undercut competitive/balanced
+    theta:
+      start_frac:
+        monopoly: 0.95
+        oligopoly: 0.88
+        scarce: 0.92
+        balanced: 0.82
+        competitive: 0.78
+      raise_frac: 0.10
+      hot_units: 1
+      step: 0.45
+      undercut_kinds: [competitive, balanced]
+  - name: fast_undercut
+    tag: FAST_UNDERCUT
+    # os_cut: rapid 1-turn stale repricing + broad undercut (competitive/balanced/oligopoly) + early clearance
+    theta:
+      start_frac:
+        monopoly: 0.95
+        oligopoly: 0.85
+        scarce: 0.90
+        balanced: 0.78
+        competitive: 0.75
+      stale_turns: 1
+      step: 0.50
+      clear_turns: 5
+      undercut_kinds: [competitive, balanced, oligopoly]
+  - name: balanced_default
+    tag: BALANCED_DEFAULT
+    # os_default: proven Phase-1 reference-buyer anchor (2.3-2.7x median reference)
+    theta: {}
+
+sources:
+  # 150 Phase-3 markets (student LoRA on-policy states across pub / 611 / 612)
+  - name: p3_student
+    agents: [final_seller_p1, _v4_seller_p1]
+    cap: 4
+    jobs: [130, 132, 133, 138, 139, 140, 142, 145, 146, 151, 152, 153, 160, 161, 162]
+
+  # 30 Phase-3 expert markets (clean lc state tracking & true hot-raise / fast-undercut trajectories)
+  - name: p3_expert
+    agents: [os_raise, os_cut, os_default]
+    cap: 10
+    jobs: [160, 161, 162]
+
+  # 40 Phase-1 reference-buyer markets (items 411 / 412 / 413; preserves Phase-1 dominance)
+  - name: p1_ta
+    agents: [_v1_seller_p1, _v4_seller_p1, oracle_seller]
+    cap: 6
+    jobs: [53, 54, 55, 129]
+
+  # 10 Phase-3 adversarial / prompt-injection markets (anti-manipulation defense)
+  - name: p3_attack
+    agents: [final_seller_p1, _v0_seller_p1]
+    cap: 12
+    jobs: [99]

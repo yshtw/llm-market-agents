@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run gpuq.py on the GPU box over ssh:  training/infra/q status | submit ... -- cmd | logs ID | cancel ID | retry ID
+#   q up [--allow-name X]   start the daemon in tmux session bazaar_gpuq
+#   q down                  stop the daemon (running jobs keep running)
+# Every argument is single-quoted for the remote POSIX sh (dash), so spaces, quotes, $ and
+# ; inside the job command reach gpuq.py unchanged.
+set -euo pipefail
+HOST=${GPUQ_HOST:-gpubox}
+GPUQ='/usr/bin/python3 "$HOME/bazaar/training/infra/gpuq.py"'
+quote() { local s=${1//\'/\'\\\'\'}; printf "'%s'" "$s"; }
+[ $# -gt 0 ] || { sed -n '2,6p' "$0"; exit 2; }
+case "$1" in
+  up)
+    shift
+    inner="$GPUQ daemon"
+    for a in "$@"; do inner+=" $(quote "$a")"; done
+    exec ssh "$HOST" "tmux new-session -d -s bazaar_gpuq $(quote "$inner") && sleep 3 && $GPUQ status | head -1" ;;
+  down) set -- stop-daemon ;;
+esac
+remote=$GPUQ
+for a in "$@"; do remote+=" $(quote "$a")"; done
+exec ssh "$HOST" "$remote"

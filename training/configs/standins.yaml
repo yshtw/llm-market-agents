@@ -1,0 +1,123 @@
+# Stand-in profiles fitted by training/sim/fit_standins.py from:
+#   results/gpubox/0009_g0_p1_par3
+#   results/gpubox/0014_p1_newitems
+#   results/gpubox/0015_p1_newprices
+#   results/gpubox/0016_probe_p1_price_c10
+#   results/gpubox/0008_g0_p2
+#   results/gpubox/0011_probe_p2_buyers
+#   results/gpubox/0012_g0_p2_prefixcache
+#   results/gpubox/0013_g0_p2_c10
+example_student_buyer_p1:
+  accept: [0.9963, 0.9111, 1.0, 1.0, 0.0, 0.0, 0.0]
+  n: 450
+  n_buys: 409
+  p_novalue: 0.2602
+  p_wait: 0.025
+  rank_dist: [0.5033, 0.1536, 0.0817, 0.2614]
+  ratio_bins: [0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0001]
+  role: buyer
+example_student_buyer_p2:
+  accept: [1.0, 0.9563, 0.7574, 0.875, 0.6, 0.0, 0.0]
+  n: 450
+  n_buys: 391
+  p_novalue: 0.2054
+  p_wait: 0.0
+  rank_dist: [0.3485, 0.1368, 0.1401, 0.3746]
+  ratio_bins: [0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0001]
+  role: buyer
+example_student_buyer_p3:
+  accept: [1.0, 0.9498, 0.9176, 0.7778, 1.0, 0.0, 0.0]
+  n: 450
+  n_buys: 403
+  p_novalue: 0.0872
+  p_wait: 0.0
+  rank_dist: [0.5176, 0.1978, 0.0759, 0.2087]
+  ratio_bins: [0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0001]
+  role: buyer
+example_student_seller_p1:
+  cut_q: [0.0102, 0.0132, 0.0217, 0.0444, 0.0588, 0.0741, 0.1053]
+  distinct_per_market: 18.33
+  markup_q: [0.95, 1.36, 1.45, 1.554, 1.7489, 1.87, 2.05]
+  n: 450
+  order_dist: [0.9628, 0.0372, 0.0, 0.0, 0.0]
+  p_below_cost: 0.0257
+  p_cut: 0.4386
+  p_low: 0.0
+  p_new: 0.7069
+  p_same: 0.4912
+  p_up: 0.0702
+  p_wait: 0.1356
+  role: seller
+  up_q: [0.0187, 0.0187, 0.0294, 0.0535, 0.0814, 0.2782, 0.2782]
+ta_buyer_p1:
+  accept: [0.9877, 0.9619, 0.9543, 1.0, 1.0, 0.0, 0.0]
+  n: 3000
+  n_buys: 2681
+  p_novalue: 0.1496
+  p_wait: 0.0529
+  rank_dist: [0.7845, 0.1103, 0.0466, 0.0586]
+  ratio_bins: [0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0001]
+  role: buyer
+ta_buyer_p2:
+  accept: [1.0, 0.8879, 0.8912, 0.9289, 0.342, 0.0, 0.0]
+  n: 2400
+  n_buys: 2048
+  p_novalue: 0.1408
+  p_wait: 0.0253
+  rank_dist: [0.7745, 0.1172, 0.0499, 0.0583]
+  ratio_bins: [0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0001]
+  role: buyer
+ta_buyer_p3:
+  accept: [1.0, 0.924, 0.9292, 0.8363, 0.0, 0.0, 0.0]
+  n: 2400
+  n_buys: 2118
+  p_novalue: 0.1678
+  p_wait: 0.0135
+  rank_dist: [0.7582, 0.1273, 0.0463, 0.0681]
+  ratio_bins: [0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0001]
+  role: buyer
+ta_seller_p1:
+  cut_q: [0.0102, 0.0145, 0.0167, 0.0263, 0.0561, 0.1333, 0.2509]
+  distinct_per_market: 15.8
+  markup_q: [1.35, 1.4225, 1.5, 1.6, 1.7654, 1.87, 2.56]
+  n: 1650
+  order_dist: [0.5558, 0.168, 0.0886, 0.046, 0.1415]
+  p_below_cost: 0.0087
+  p_cut: 0.1616
+  p_low: 0.0825
+  p_new: 0.5793
+  p_same: 0.8273
+  p_up: 0.0111
+  p_wait: 0.0909
+  role: seller
+  up_q: [0.0045, 0.0045, 0.016, 0.0172, 0.0345, 0.0444, 0.0444]
+ta_seller_p2:
+  cut_q: [0.0018, 0.0064, 0.0125, 0.0222, 0.0556, 0.1454, 0.2376]
+  distinct_per_market: 14.24
+  markup_q: [1.35, 1.455, 1.514, 1.6364, 1.7933, 1.8925, 2.1]
+  n: 1650
+  order_dist: [0.4547, 0.1443, 0.1111, 0.0792, 0.2107]
+  p_below_cost: 0.0118
+  p_cut: 0.2534
+  p_low: 0.0207
+  p_new: 0.5134
+  p_same: 0.7453
+  p_up: 0.0013
+  p_wait: 0.0758
+  role: seller
+  up_q: [0.0273, 0.0273, 0.0273, 0.0273, 0.0273, 0.0273, 0.0273]
+ta_seller_p3:
+  cut_q: [0.0098, 0.0133, 0.0182, 0.0286, 0.0769, 0.1732, 0.5]
+  distinct_per_market: 16.11
+  markup_q: [0.25, 1.0, 1.0, 1.4706, 1.8, 2.5, 3.34]
+  n: 1050
+  order_dist: [0.6348, 0.156, 0.0585, 0.0301, 0.1206]
+  p_below_cost: 0.0686
+  p_cut: 0.1844
+  p_low: 0.9111
+  p_new: 0.6667
+  p_same: 0.8156
+  p_up: 0.0
+  p_wait: 0.1943
+  role: seller
+  up_q: [0.05]

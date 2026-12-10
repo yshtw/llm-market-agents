@@ -1,0 +1,70 @@
+# Phase-3 Seller pricing & 3-mode portfolio search (2026-11-27).
+# Hypothesis: current final seller v1 (distilled from os_default) was tuned for slow Phase-1 reference
+# buyers (opening scarce at 0.85, oligopoly 0.80, balanced/competitive 0.70). Against aggressive
+# Phase-3 buyers (greedy / g5e / g5f / strong opponent LLMs), higher opening extraction and/or
+# dynamic hot-item raises or broader undercutting may unlock substantially higher Phase-3 profit
+# and yield a complementary 3-mode Seller portfolio (best of 3 personas).
+# Exact 5x10 evaluation shape (5 rotations per economy x 2 seeds = 10 markets).
+name: teacher_seller_p3
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  selp3:
+    sellers:
+    - {agent: agents/final/seller, owner: student, count: 1}
+    - {oracle: seller, id: os_default}
+    - oracle: seller
+      id: os_high
+      params:
+        start_frac: {monopoly: 0.97, oligopoly: 0.90, scarce: 0.94, balanced: 0.85, competitive: 0.80}
+        step: 0.35
+    - oracle: seller
+      id: os_raise
+      params:
+        start_frac: {monopoly: 0.95, oligopoly: 0.88, scarce: 0.92, balanced: 0.82, competitive: 0.78}
+        raise_frac: 0.10
+        hot_units: 1
+        step: 0.45
+        undercut_kinds: [competitive, balanced]
+    - oracle: seller
+      id: os_cut
+      params:
+        start_frac: {monopoly: 0.95, oligopoly: 0.85, scarce: 0.90, balanced: 0.78, competitive: 0.75}
+        stale_turns: 1
+        step: 0.50
+        clear_turns: 5
+        undercut_kinds: [competitive, balanced, oligopoly]
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - oracle: buyer
+      id: ob_g5e
+      params:
+        expect_frac: 1.0
+        crowd: 0.5
+        p_low: 0.05
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - oracle: buyer
+      id: ob_g5f
+      params:
+        expect_frac: 1.0
+        crowd: 0.0
+        p_low: 0.05
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - {oracle: buyer, id: ob_g4t0, params: {expect_frac: 1.0, crowd: 0.5, p_low: 0.25, tie_band: 0.0}}
+    - {agent: training/configs/agents/ta_buyer_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/buyer, count: 4}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

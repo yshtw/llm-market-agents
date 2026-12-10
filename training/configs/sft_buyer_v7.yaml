@@ -1,0 +1,21 @@
+# Buyer _v7 SFT (DAgger Round 2 on _v6): gentle 1-epoch warm start from 0158_sft_buyer_v6/run/sft/best
+# on 50% fresh _v6 on-policy relabels + 50% diverse replay. save_best is seeded with step-0 val loss.
+base_model: Qwen/Qwen3.5-4B
+base_model_name: Qwen/Qwen3.5-4B
+thinking: false
+max_len: 24576
+r: 32
+alpha: 64
+dropout: 0.05
+lr: 3.0e-5
+warmup: 0.10
+schedule: cosine
+epochs: 1
+batch_tokens: 24576
+grad_accum: 16
+max_grad_norm: 1.0
+wait_weight: null
+seed: 0
+eval_every: 25
+eval_limit: 240
+save_best: true

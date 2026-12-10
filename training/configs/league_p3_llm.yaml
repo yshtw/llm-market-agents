@@ -1,0 +1,34 @@
+# Phase-3 league with the REAL LLM agents (NEEDS a running vLLM server per
+# configs/models.yaml and the reference LoRA weights: python scripts/download_ta_loras.py).
+# Same mixes as league_p3_mock.yaml: reference agents are their LoRAs, example_student is the
+# base model, training/configs/agents/* are the reference LoRAs with our personas.
+# UNTESTED (written without a GPU).
+name: league_p3_llm
+phase: 3
+seed: 0
+seeds: 3
+mock_llm: false             # NEEDS vLLM (configs/models.yaml) and the reference LoRA weights; untested here
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  mixed:
+    sellers:
+      - {oracle: seller, id: oracle_seller}
+      - {agent: agents/example_student/seller, count: 2}
+      - {scripted: list_seller, id: list_seller, owner: league}
+      - {scripted: zi_seller, id: zi_seller, owner: league}
+    buyers:
+      - {oracle: buyer, id: oracle_buyer}
+      - {agent: agents/example_student/buyer, count: 2}
+      - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 2}
+      - {agent: agents/_ta/buyer, count: 5}
+  selfplay:
+    sellers:
+      - {oracle: seller, id: oracle_seller}
+      - {oracle: seller, id: peer_seller, count: 4}
+    buyers:
+      - {oracle: buyer, id: oracle_buyer}
+      - {oracle: buyer, id: peer_buyer, count: 4}
+      - {agent: agents/_ta/buyer, count: 5}

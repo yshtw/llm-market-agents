@@ -1,0 +1,26 @@
+# Phase-2 (reference-seller) evaluation of Buyer _v6 (all 3 personas: RACE_CROWD / RACE_FAST / QUALITY_SAFE).
+# Exact 5x10 evaluation shape (5 reference sellers x 10 buyers), paired with eval_p2_v4 / eval_p2_v5 on items 512.
+name: eval_p2_v6_buyer
+phase: 2
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  anchors:
+    sellers:
+    - {agent: agents/_ta/seller, count: 5}
+    buyers:
+    - {oracle: buyer, id: oracle_buyer}
+    - {agent: agents/_ta/buyer, count: 3}
+    - {agent: agents/_v6/buyer, owner: student, count: 3}
+    - {agent: agents/example_student/buyer, count: 1}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - {scripted: zi_buyer, id: zi_buyer, owner: league, count: 1}
+parallel_markets: 5
+max_workers: 2
+call_timeout: 600
+save_trajectories: true

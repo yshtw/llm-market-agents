@@ -1,0 +1,16 @@
+# Random search + successive halving over the buyer θ in the phase-2 mock shape.
+name: tune_buyer_mock
+sim: training/configs/sim_phase2_mock.yaml
+role: buyer
+candidates: 12
+seed: 0
+rungs: [1, 2, 4]
+space:
+  patience.competitive: {choice: [[0.6, 1.0], [0.7, 1.0], [0.8, 1.0], [0.9, 1.0]]}
+  patience.balanced: {choice: [[0.7, 1.0], [0.8, 1.0], [0.9, 1.0]]}
+  patience.monopoly: {choice: [[0.8, 1.0], [0.9, 1.0], [1.0, 1.0]]}
+  expect_frac: [0.4, 0.9]
+  p_low: [0.0, 0.5]
+  crowd: {choice: [0.0, 0.5, 1.0]}
+  tie_band: {choice: [0.0, 0.1]}
+  haggle: {choice: [true, false]}

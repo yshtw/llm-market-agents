@@ -1,0 +1,53 @@
+# Phase-3 paired evaluation of Seller _v6 (all 3 modes: HIGH_RAISE / FAST_UNDERCUT / BALANCED_DEFAULT)
+# head-to-head against current final seller (v1 = final/seller) and teacher os_raise.
+# Exact 5x10 evaluation shape, identical 10-buyer Phase-3 field as teacher_seller_p3 (jobs 160-162).
+name: league_p3_v6_seller
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  p3v6s:
+    sellers:
+    - {agent: agents/_v6/seller, owner: student, count: 3}
+    - {agent: agents/final/seller, owner: league, count: 1}
+    - oracle: seller
+      id: os_raise
+      params:
+        start_frac: {monopoly: 0.95, oligopoly: 0.88, scarce: 0.92, balanced: 0.82, competitive: 0.78}
+        raise_frac: 0.10
+        hot_units: 1
+        step: 0.45
+        undercut_kinds: [competitive, balanced]
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - oracle: buyer
+      id: ob_g5e
+      params:
+        expect_frac: 1.0
+        crowd: 0.5
+        p_low: 0.05
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - oracle: buyer
+      id: ob_g5f
+      params:
+        expect_frac: 1.0
+        crowd: 0.0
+        p_low: 0.05
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - {oracle: buyer, id: ob_g4t0, params: {expect_frac: 1.0, crowd: 0.5, p_low: 0.25, tie_band: 0.0}}
+    - {agent: training/configs/agents/ta_buyer_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/buyer, count: 4}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

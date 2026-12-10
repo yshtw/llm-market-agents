@@ -1,0 +1,39 @@
+# End-to-end check of the final path, phase-2 shape: our student folder (LoRA + oracle
+# persona) and the same persona on the base model, in one field with the oracle, the
+# reference buyers and greedy. Five reference sellers.
+#   agents/final/buyer      checkpoint = whatever adapter was exported last
+#   agents/_persona_base/buyer  identity adapter (base model) + the same personas
+name: shake_p2_lora
+phase: 2
+seed: 0
+seeds: 1
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  anchors:
+    sellers:
+    - agent: agents/_ta/seller
+      count: 5
+    buyers:
+    - oracle: buyer
+      id: oracle_buyer
+    - agent: agents/final/buyer
+      count: 2
+      owner: student
+    - agent: agents/_persona_base/buyer
+      count: 2
+      owner: league
+    - agent: agents/_ta/buyer
+      count: 3
+    - scripted: greedy_buyer
+      id: greedy_buyer
+      owner: league
+      count: 2
+# 10 concurrent calls: fits the server's KV cache; long timeout so no call is redone.
+parallel_markets: 5
+max_workers: 2
+call_timeout: 600
+save_trajectories: true

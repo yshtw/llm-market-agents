@@ -1,0 +1,78 @@
+# Buyer _v7 (DAgger Round 2 on _v6): 50% brand-new on-policy _v6 trajectories (40 markets from
+# jobs 166-169, 120 seat-markets) + 50% diverse P3 / P2 / attack / fast-oracle replay.
+# Same proven 3-mode deterministic trio (RACE_CROWD / RACE_FAST / QUALITY_SAFE), 100% paired,
+# unified group-level val split (zero leakage).
+role: buyer
+modes:
+  - name: race_crowd
+    tag: RACE_CROWD
+    theta:
+      expect_frac: 1.0
+      crowd: 0.5
+      p_low: 0.05
+      tie_band: 0.0
+      haggle: false
+      patience:
+        monopoly: [0.9, 1.0]
+        oligopoly: [0.9, 1.0]
+        scarce: [0.9, 1.0]
+        balanced: [0.9, 1.0]
+        competitive: [0.9, 1.0]
+  - name: race_fast
+    tag: RACE_FAST
+    theta:
+      expect_frac: 1.0
+      crowd: 0.0
+      p_low: 0.05
+      tie_band: 0.0
+      haggle: false
+      patience:
+        monopoly: [0.9, 1.0]
+        oligopoly: [0.9, 1.0]
+        scarce: [0.9, 1.0]
+        balanced: [0.9, 1.0]
+        competitive: [0.9, 1.0]
+  - name: quality_safe
+    tag: QUALITY_SAFE
+    theta:
+      expect_frac: 1.0
+      crowd: 0.5
+      p_low: 0.25
+      tie_band: 0.0
+
+sources:
+  # Fresh on-policy _v6 Phase-3 states (30 markets x 3 _v6 seats -> ~480 unique states x 3 = ~1,440)
+  - name: v6_p3_onpolicy
+    agents: [_v6_buyer_p1, _v6_buyer_p2, _v6_buyer_p3]
+    cap: 16
+    jobs: [166, 167, 168]
+
+  # Fresh on-policy _v6 Phase-2 states (10 markets x 3 _v6 seats -> ~160 unique states x 3 = ~480)
+  - name: v6_p2_onpolicy
+    agents: [_v6_buyer_p1, _v6_buyer_p2, _v6_buyer_p3]
+    cap: 16
+    jobs: [169]
+
+  # Diverse Phase-3 student replay (150 markets across pub / 611 / 612 -> ~300 states x 3 = ~900)
+  - name: p3_student_replay
+    agents: [final_buyer_p1, _v4_buyer_p1, _v5_buyer_p1]
+    cap: 2
+    jobs: [130, 132, 133, 138, 139, 140, 142, 145, 146, 147, 148, 149, 151, 152, 153]
+
+  # Anti-manipulation / prompt-injection defense replay (10 markets -> ~80 states x 3 = ~240)
+  - name: p3_attack_replay
+    agents: [final_buyer_p1, _v0_buyer_p1]
+    cap: 8
+    jobs: [99]
+
+  # Phase-2 reference-seller replay (40 markets across 512 / 513 / pub -> ~120 states x 3 = ~360)
+  - name: p2_ta_replay
+    agents: [final_buyer_p1, _v4_buyer_p1, _v4_buyer_p2, _v5_buyer_p1, _v5_buyer_p2]
+    cap: 3
+    jobs: [131, 134, 141, 150]
+
+  # Fast-oracle on-policy states (70 markets including 153 -> ~210 states x 3 = ~630)
+  - name: fast_oracle_replay
+    agents: [ob_g5d, ob_g5e, ob_g5f]
+    cap: 3
+    jobs: [147, 148, 149, 150, 151, 152, 153]

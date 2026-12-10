@@ -1,0 +1,15 @@
+# Small phase-2-shape trajectory set: reference sellers vs the oracle buyer among reference buyers.
+name: data_smoke_p2
+phase: 2
+seed: 0
+seeds: 1
+mock_llm: true
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+save_trajectories: true
+sellers:
+  - {agent: agents/_ta/seller, lora: null, count: 5}
+buyers:
+  - {oracle: buyer, id: oracle_buyer}
+  - {agent: agents/_ta/buyer, lora: null, count: 9}

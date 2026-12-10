@@ -1,0 +1,15 @@
+# Phase-2 shape: reference sellers vs our buyer among reference buyers (the grade anchors).
+name: phase2_mock
+phase: 2
+seed: 0
+seeds: 3
+mock_llm: true
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+sellers:
+  - {agent: agents/_ta/seller, lora: null, count: 5}
+buyers:
+  - {oracle: buyer, id: oracle_buyer}
+  - {agent: agents/_ta/buyer, lora: null, count: 9}

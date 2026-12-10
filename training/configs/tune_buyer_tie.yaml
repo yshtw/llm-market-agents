@@ -1,0 +1,11 @@
+name: tune_buyer_tie
+sim: training/configs/league_p2_mock.yaml
+role: buyer
+targets: [oracle_buyer]
+objective: maximin_raw
+candidates: 14
+seed: 3
+rungs: [4]
+space:
+  tie_band: {choice: [0.0, 0.1, 0.2, 0.5, 1.0]}
+  crowd: {choice: [0.0, 0.5, 1.0]}

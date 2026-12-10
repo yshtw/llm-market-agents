@@ -1,0 +1,18 @@
+# Phase-1 shape: our seller among reference sellers (the grade anchors) vs reference buyers.
+# mock_llm: the reference LLM agents are replaced by the engine's rule-based stand-ins
+# (haggling_seller / bargain_buyer), so this runs without a GPU. `lora: null` skips the reference
+# LoRA weights check; drop it (and set mock_llm: false) to play the real reference agents on vLLM.
+name: phase1_mock
+phase: 1
+seed: 0
+seeds: 3
+mock_llm: true
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+sellers:
+  - {oracle: seller, id: oracle_seller}
+  - {agent: agents/_ta/seller, lora: null, count: 4}     # ta_seller_p1..p3 + one copy
+buyers:
+  - {agent: agents/_ta/buyer, lora: null, count: 10}

@@ -1,0 +1,23 @@
+# Smoke SFT run (a few dozen steps on the small dataset): proves the loop, memory and the
+# adapter format on one 24 GB card. python -m training.train.sft --config training/configs/sft_smoke.yaml
+base_model: Qwen/Qwen3.5-4B
+base_model_name: Qwen/Qwen3.5-4B
+train: training/data/datasets/smoke/train.jsonl
+val: training/data/datasets/smoke/val.jsonl
+out: training/data/sft_runs/smoke
+thinking: false
+max_len: 24576
+r: 32
+alpha: 64
+dropout: 0.05
+lr: 1.0e-4
+warmup: 0.1
+schedule: cosine
+epochs: 1
+max_steps: 30
+batch_tokens: 24576
+grad_accum: 4
+seed: 0
+eval_every: 15
+eval_limit: 24
+save_best: false

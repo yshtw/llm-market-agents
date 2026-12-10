@@ -1,0 +1,36 @@
+# Buyer tie-break candidates in the mixed league field (reference + example-student
+# buyers, three LLM opponent styles) rather than against reference buyers only.
+name: probe_p2_league_tie
+phase: 2
+seed: 0
+seeds: 1
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  anchors:
+    sellers:
+    - agent: agents/_ta/seller
+      count: 5
+    buyers:
+    - oracle: buyer
+      id: oracle_buyer
+    - oracle: buyer
+      id: ob_tie05_c05
+      params: {tie_band: 0.5, crowd: 0.5}
+    - oracle: buyer
+      id: ob_tie0_c1
+      params: {tie_band: 0.0, crowd: 1.0}
+    - agent: agents/_ta/buyer
+      count: 3
+    - agent: agents/example_student/buyer
+      count: 3
+    - scripted: greedy_buyer
+      id: greedy_buyer
+      owner: league
+parallel_markets: 5
+max_workers: 2
+call_timeout: 600
+save_trajectories: true

@@ -1,0 +1,53 @@
+# Phase-2 (reference-seller) safety & low-grade stress check for the g5/g5x buyer teacher candidates
+# (jobs 142/145/146 showed ob_g5c beating greedy pooled; job 147 showed ob_g5d with p_low=0.05
+# tying greedy and +$16 over ob_g4). Because ta_seller_p3 delivers ~28% low grade, this checks
+# whether p_low=0.05 hurts in P2 and tests the hybrid ob_g5e (pat 0.9->1.0 + crowd 0.5 + p_low 0.05).
+name: p2_teacher_g5
+phase: 2
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  p2g5:
+    sellers:
+    - {agent: agents/_ta/seller, count: 5}
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - {oracle: buyer, id: ob_g4, params: {expect_frac: 1.0}}
+    - {oracle: buyer, id: ob_g4t0, params: {expect_frac: 1.0, tie_band: 0.0}}
+    - oracle: buyer
+      id: ob_g5c
+      params:
+        expect_frac: 1.0
+        crowd: 0.0
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - oracle: buyer
+      id: ob_g5d
+      params:
+        expect_frac: 1.0
+        crowd: 0.5
+        tie_band: 0.0
+        p_low: 0.05
+        haggle: false
+        patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}
+    - oracle: buyer
+      id: ob_g5e
+      params:
+        expect_frac: 1.0
+        crowd: 0.5
+        tie_band: 0.0
+        p_low: 0.05
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - {agent: agents/_ta/buyer, count: 3}
+parallel_markets: 5
+max_workers: 2
+call_timeout: 600
+save_trajectories: true

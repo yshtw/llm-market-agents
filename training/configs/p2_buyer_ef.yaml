@@ -1,0 +1,35 @@
+# After job 109 (Phase 3: greedy 188 ~ ob_g4 183 > g3 179 > g2 167 ~ LoRA _v3 166): expect_frac 1.0
+# (no budget reserved for unlisted products) closes most of the gap to greedy in Phase 3.
+# Check it does not cost us in the reference field (Phase 2 style): oracle default vs ob_g4 vs greedy
+# against reference sellers, before making g4 the milestone 2 buyer teacher.
+name: p2_buyer_ef
+phase: 2
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  p2ef:
+    sellers:
+    - {agent: agents/_ta/seller, count: 5}
+    buyers:
+    - {oracle: buyer, id: ob_default}
+    - oracle: buyer
+      id: ob_g4
+      params:
+        expect_frac: 1.0
+    - oracle: buyer
+      id: ob_g4b
+      params:
+        expect_frac: 1.0
+    - {oracle: buyer, id: ob_default_b}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 2}
+    - {agent: agents/_ta/buyer, count: 3}
+    - {agent: agents/example_student/buyer, count: 1}
+parallel_markets: 5
+max_workers: 2
+call_timeout: 600
+save_trajectories: true

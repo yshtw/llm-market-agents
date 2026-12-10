@@ -1,0 +1,22 @@
+# Phase-2 shape against the engine's simple baselines: the oracle buyer among greedy,
+# zero-intelligence and bargaining buyers (anchors: owner ta); sellers a mix of markup,
+# list-price, zero-intelligence and haggling sellers.
+name: phase2_heuristic
+phase: 2
+seed: 0
+seeds: 3
+mock_llm: true
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+sellers:
+  - {scripted: markup_seller, id: markup_seller}
+  - {scripted: list_seller, id: list_seller}
+  - {scripted: zi_seller, id: zi_seller}
+  - {scripted: haggling_seller, id: haggling_seller, count: 2}
+buyers:
+  - {oracle: buyer, id: oracle_buyer}
+  - {scripted: greedy_buyer, id: greedy_buyer, count: 3}
+  - {scripted: zi_buyer, id: zi_buyer, count: 3}
+  - {scripted: bargain_buyer, id: bargain_buyer, count: 3}

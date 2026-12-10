@@ -1,0 +1,38 @@
+# Phase-2 league with the REAL LLM agents (NEEDS a running vLLM server per
+# configs/models.yaml and the reference LoRA weights: python scripts/download_ta_loras.py).
+# Same mixes as league_p2_mock.yaml: reference agents are their LoRAs, example_student is the
+# base model, training/configs/agents/* are the reference LoRAs with our personas.
+# UNTESTED (written without a GPU).
+name: league_p2_llm
+phase: 2
+seed: 0
+seeds: 3
+mock_llm: false             # NEEDS vLLM (configs/models.yaml) and the reference LoRA weights; untested here
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  anchors:
+    sellers: [{agent: agents/_ta/seller, count: 5}]
+    buyers:
+      - {oracle: buyer, id: oracle_buyer}
+      - {agent: agents/_ta/buyer, count: 3}
+      - {agent: agents/example_student/buyer, count: 3}
+      - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 2}
+      - {scripted: zi_buyer, id: zi_buyer, owner: league}
+  class:
+    sellers: [{agent: agents/_ta/seller, count: 5}]
+    buyers:
+      - {oracle: buyer, id: oracle_buyer}
+      - {agent: agents/example_student/buyer, count: 3}
+      - {agent: training/configs/agents/ta_buyer_custom/agent.yaml, count: 1}
+      - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 3}
+      - {scripted: zi_buyer, id: zi_buyer, owner: league, count: 2}
+  selfplay:                   # identical oracle buyers: races and clustering
+    sellers: [{agent: agents/_ta/seller, count: 5}]
+    buyers:
+      - {oracle: buyer, id: oracle_buyer}
+      - {oracle: buyer, id: peer, count: 6}
+      - {oracle: buyer, id: peer_impatient, count: 3,
+         params: {patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}}}

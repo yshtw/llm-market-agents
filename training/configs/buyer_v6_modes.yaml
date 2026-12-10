@@ -1,0 +1,74 @@
+# Paired 3-mode deterministic buyer specification for _v6 (2026-11-27).
+# Evidence:
+#   - Live benchmarks: jobs 150 (P2), 151 (g5e_pub), 152 (g5e_611), 153 (g5e_612).
+#   - Counterfactual audit (job 154): ob_g5e (pat 0.9->1.0) and ob_g5d (pat 1.0->1.0) had 0.0%
+#     action divergence across 1,360 real states (their live score spread came from random turn
+#     order). Replaced mode 3 with QUALITY_SAFE (ob_g4t0), giving 15.5% / 20.7% / 22.3% true
+#     pairwise divergence across all 3 pairs while hedging both crowd-race and low-grade risk.
+# Single source of truth for BOTH training/data/modes.py build-dataset AND write-personas / check-personas.
+role: buyer
+modes:
+  - name: race_crowd
+    tag: RACE_CROWD
+    # ob_g5e: P2 teacher #1 ($200.66), 611 #1 ($161.47, +$6.41 vs greedy), lowest race rate (0.242)
+    theta:
+      expect_frac: 1.0
+      crowd: 0.5
+      p_low: 0.05
+      tie_band: 0.0
+      haggle: false
+      patience:
+        monopoly: [0.9, 1.0]
+        oligopoly: [0.9, 1.0]
+        scarce: [0.9, 1.0]
+        balanced: [0.9, 1.0]
+        competitive: [0.9, 1.0]
+  - name: race_fast
+    tag: RACE_FAST
+    # ob_g5f: P3 pub #1 ($193.58, +$6.25 vs greedy), 20-mkt P3 #1 ($174.75, +$3.56 vs greedy)
+    theta:
+      expect_frac: 1.0
+      crowd: 0.0
+      p_low: 0.05
+      tie_band: 0.0
+      haggle: false
+      patience:
+        monopoly: [0.9, 1.0]
+        oligopoly: [0.9, 1.0]
+        scarce: [0.9, 1.0]
+        balanced: [0.9, 1.0]
+        competitive: [0.9, 1.0]
+  - name: quality_safe
+    tag: QUALITY_SAFE
+    # ob_g4t0: deterministic low-grade & patience hedge (p_low=0.25, default patience 0.7-1.0,
+    # crowd=0.5, tie_band=0.0). P2 $199.95 (lowest SE 6.48, 6/10 vs greedy); 20.7-22.3% diff vs g5e/g5f.
+    theta:
+      expect_frac: 1.0
+      crowd: 0.5
+      p_low: 0.25
+      tie_band: 0.0
+
+sources:
+  # 140 Phase-3 markets across pub / 611 / 612 (student LoRA on-policy states)
+  - name: p3_student
+    agents: [final_buyer_p1, _v4_buyer_p1, _v5_buyer_p1]
+    cap: 5
+    jobs: [130, 132, 133, 138, 139, 140, 142, 145, 146, 147, 148, 149, 151, 152]
+
+  # 10 Phase-3 adversarial / prompt-injection markets (anti-manipulation defense)
+  - name: p3_attack
+    agents: [final_buyer_p1, _v0_buyer_p1]
+    cap: 12
+    jobs: [99]
+
+  # 40 Phase-2 reference-seller markets (items 512 / 513 / pub; 28% low-grade reference seller coverage)
+  - name: p2_ta
+    agents: [final_buyer_p1, _v4_buyer_p1, _v4_buyer_p2, _v5_buyer_p1, _v5_buyer_p2]
+    cap: 6
+    jobs: [131, 134, 141, 150]
+
+  # 60 fast-teacher on-policy markets (shows late-market cash/inventory states after rapid early grabs)
+  - name: fast_oracle
+    agents: [ob_g5d, ob_g5e, ob_g5f]
+    cap: 5
+    jobs: [147, 148, 149, 150, 151, 152]

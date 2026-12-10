@@ -1,0 +1,22 @@
+# Seller _v6 SFT: paired 3-mode distillation (HIGH_RAISE / FAST_UNDERCUT / BALANCED_DEFAULT).
+# Warm start from 0047_sft_seller_v1/run/sft/best (current final v1 seller), lr=6e-5, 2 epochs
+# to cleanly learn line-1 STRATEGY MODE steering across the three pricing regimes.
+base_model: Qwen/Qwen3.5-4B
+base_model_name: Qwen/Qwen3.5-4B
+thinking: false
+max_len: 24576
+r: 32
+alpha: 64
+dropout: 0.05
+lr: 6.0e-5
+warmup: 0.08
+schedule: cosine
+epochs: 2
+batch_tokens: 24576
+grad_accum: 16
+max_grad_norm: 1.0
+wait_weight: null
+seed: 0
+eval_every: 40
+eval_limit: 240
+save_best: true

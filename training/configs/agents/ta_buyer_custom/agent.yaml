@@ -1,0 +1,8 @@
+# The reference buyer LoRA played with our own persona (see ../ta_seller_custom/agent.yaml).
+id: ta_buyer_custom
+role: buyer
+owner: ta          # rank-64 reference LoRA: the harness loads it only for owner ta
+model: ta
+reasoning: true
+lora: ../../../../agents/_ta/buyer/checkpoint
+personas: [persona_1.md]

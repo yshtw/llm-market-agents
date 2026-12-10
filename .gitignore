@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.venv*/
+.env
+.DS_Store
+/results/
+/logs/
+agents/**/checkpoint/*
+*.safetensors

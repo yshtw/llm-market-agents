@@ -1,0 +1,42 @@
+# Buyer A/B in the Phase 3 proxy (plan v2 P1-4, moved up after job 94): in job 94 the plain
+# greedy script beat our buyer LoRA in 8/10 markets (202 vs 151 $). Question: is it the
+# oracle's policy (patience: waits for 0.7-0.9 x value early, loses races; 32 no_stock) or the
+# distillation? Sellers = the decision league's; buyers = LoRA + oracle variants + greedy + reference x5.
+name: league_p3_buyer_ab
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  p3ab:
+    sellers:
+    - {agent: agents/final/seller, owner: student, count: 1}
+    - {agent: agents/_v0/seller, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_seller_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/seller, owner: ta, count: 1}
+    - {agent: agents/example_student/seller, owner: league, count: 1}
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - {oracle: buyer, id: ob_default}
+    # no patience, no crowd spreading: greedy surplus with the oracle's budget planning
+    - oracle: buyer
+      id: ob_impatient
+      params:
+        patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}
+        crowd: 0.0
+        tie_band: 0.0
+    # no patience, keeps crowd / tie spreading
+    - oracle: buyer
+      id: ob_nopat
+      params:
+        patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - {agent: agents/_ta/buyer, count: 5}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

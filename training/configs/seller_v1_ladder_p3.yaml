@@ -1,0 +1,51 @@
+# Zero-cost Phase-3 5-persona ladder showdown for champion Seller v1 (no retraining!):
+# All 5 sellers run the exact same Seller v1 LoRA checkpoint with 5 in-distribution personas
+# from v1's own s_default + s_ladder training set:
+#   final_seller_p1 = default (92/80/85/70/70, undercut competitive)
+#   final_seller_p2 = f075 (75% all, no undercut — current milestone 2 p2)
+#   final_seller_p3 = f105 (105% all, no undercut — current milestone 2 p3)
+#   _v1_ladder_seller_p1 = f085 (85% all, no undercut — candidate upgrade)
+#   _v1_ladder_seller_p2 = f095 (95% all, no undercut — candidate upgrade)
+# Exact 5x10 evaluation shape against our strong Phase-3 buyer field (including promoted Buyer _v6).
+name: seller_v1_ladder_p3
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  v1lad:
+    sellers:
+    - {agent: agents/final/seller, owner: student, count: 3}
+    - {agent: agents/_v1_ladder/seller, owner: league, count: 2}
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - oracle: buyer
+      id: ob_g5e
+      params:
+        expect_frac: 1.0
+        crowd: 0.5
+        p_low: 0.05
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - oracle: buyer
+      id: ob_g5f
+      params:
+        expect_frac: 1.0
+        crowd: 0.0
+        p_low: 0.05
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - {oracle: buyer, id: ob_g4t0, params: {expect_frac: 1.0, crowd: 0.5, p_low: 0.25, tie_band: 0.0}}
+    - {agent: training/configs/agents/ta_buyer_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/buyer, count: 4}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

@@ -1,0 +1,43 @@
+# Buyer probe: how tightly the oracle buyer follows the best surplus (tie_band) and how much
+# it avoids crowded listings (crowd), plus the best θ of the stand-in search, against five
+# live reference sellers.
+name: probe_p2_crowd
+phase: 2
+seed: 11
+seeds: 1
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  buyer_crowd:
+    sellers:
+    - agent: agents/_ta/seller
+      count: 5
+    buyers:
+    - oracle: buyer
+      id: ob_tie05_c05
+      params: {tie_band: 0.5, crowd: 0.5}
+    - oracle: buyer
+      id: ob_tie05_c1
+      params: {tie_band: 0.5, crowd: 1.0}
+    - oracle: buyer
+      id: ob_tie05_c2
+      params: {tie_band: 0.5, crowd: 2.0}
+    - oracle: buyer
+      id: ob_tie1_c1
+      params: {tie_band: 1.0, crowd: 1.0}
+    - oracle: buyer
+      id: ob_tie03_c05
+      params: {tie_band: 0.3, crowd: 0.5}
+    - scripted: greedy_buyer
+      id: greedy_buyer
+      owner: league
+      count: 2
+    - agent: agents/_ta/buyer
+      count: 3
+parallel_markets: 5
+max_workers: 2
+call_timeout: 600
+save_trajectories: true

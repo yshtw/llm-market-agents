@@ -1,0 +1,39 @@
+# league_p3_grading with the aggregated-DAgger buyer (job 89, agents/_v3/buyer) in the student
+# buyer seat; pair with job 94 (same seed, public items).
+# Phase-3-like league (plan v2, 2026-11-21): what the Phase-3 evaluation looks like for us.
+# 5 sellers = our final seller + 4 opponent stand-ins; 10 buyers = our final buyer +
+# 4 opponent stand-ins + 5 reference buyers (the evaluation pads Phase-3 buyer sides with reference buyers).
+# Stand-ins: _v0 (a strong distilled opponent), the reference LoRA with our persona and with its
+# own (opponents fine-tuned from the reference model), the base model
+# (example_student), a greedy script. reference-LoRA stand-ins carry owner ta because the
+# harness loads rank-64 adapters only for owner ta (agent.yaml); in phase 3 it is a label.
+# Decision metric: our rank / margin among the
+# non-reference seats, on the public items (an evaluation economy) and on random items.
+name: league_p3_v3buyer
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  p3:
+    sellers:
+    - {agent: agents/final/seller, owner: student, count: 1}
+    - {agent: agents/_v0/seller, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_seller_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/seller, owner: ta, count: 1}
+    - {agent: agents/example_student/seller, owner: league, count: 1}
+    buyers:
+    - {agent: agents/_v3/buyer, owner: student, count: 1}
+    - {agent: agents/_v0/buyer, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_buyer_custom, owner: ta, count: 1}
+    - {agent: agents/example_student/buyer, owner: league, count: 1}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - {agent: agents/_ta/buyer, count: 5}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

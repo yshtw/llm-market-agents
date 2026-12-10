@@ -1,0 +1,41 @@
+# Buyer probe: oracle buyer variants (how early to buy, haggling on/off) and greedy scripts
+# against five live reference sellers, with three reference buyers as the yardstick.
+name: probe_p2_buyers
+phase: 2
+seed: 11
+seeds: 1
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  buyer_variants:
+    sellers:
+    - agent: agents/_ta/seller
+      count: 5
+    buyers:
+    - oracle: buyer
+      id: oracle_buyer
+    - oracle: buyer
+      id: ob_nohaggle
+      params: {haggle: false}
+    - oracle: buyer
+      id: ob_p90
+      params: {patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}, haggle: false}
+    - oracle: buyer
+      id: ob_eager
+      params: {patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}, haggle: false}
+    - oracle: buyer
+      id: ob_eager_crowd
+      params: {patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}, haggle: false, crowd: 1.0}
+    - scripted: greedy_buyer
+      id: greedy_buyer
+      owner: league
+      count: 2
+    - agent: agents/_ta/buyer
+      count: 3
+parallel_markets: 5
+max_workers: 2
+call_timeout: 600
+save_trajectories: true

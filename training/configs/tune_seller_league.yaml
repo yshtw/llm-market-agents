@@ -1,0 +1,22 @@
+# Seller θ search on the phase-1 mock league, worst case over its mixes (maximin of the
+# raw ratio vs the median reference seller), with paired seeds.
+name: tune_seller_league
+sim: training/configs/league_p1_mock.yaml
+role: seller
+targets: [oracle_seller]
+objective: maximin_ratio
+candidates: 16
+seed: 1
+rungs: [1, 2, 3]
+space:
+  start_frac.monopoly: [0.75, 1.0]
+  start_frac.oligopoly: [0.7, 1.0]
+  start_frac.scarce: [0.75, 1.0]
+  start_frac.balanced: [0.6, 0.95]
+  start_frac.competitive: [0.55, 0.9]
+  stale_turns: {choice: [1, 2, 3, 4]}
+  step: [0.15, 0.6]
+  clear_turns: {choice: [2, 4, 6, 8]}
+  w_stale: [0.3, 1.5]
+  dm_concede: [0.0, 1.0]
+  w_dm_offer: [0.5, 5.0]

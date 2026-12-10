@@ -1,0 +1,34 @@
+# DAgger round 2: `_v5` buyer (job 136, warm from _v4 on buyer_g4r2) vs the milestone 2 final buyer
+# (agents/final = `_v4`). Swap only if `_v5` beats it on public + 611 + 612 paired.
+# and on random items (611, 612), with no rise in below-cost / invalid counts.
+name: league_p3_v5
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  p3v5:
+    sellers:
+    - {agent: agents/_v4/seller, owner: student, count: 1}
+    - {agent: agents/final/seller, owner: league, count: 1}
+    - {agent: agents/_v0/seller, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_seller_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/seller, owner: ta, count: 1}
+    buyers:
+    - {agent: agents/_v5/buyer, owner: student, count: 1}
+    - {agent: agents/final/buyer, owner: league, count: 1}
+    - oracle: buyer
+      id: ob_g4
+      params:
+        expect_frac: 1.0
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_buyer_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/buyer, count: 5}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

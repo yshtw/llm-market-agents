@@ -1,0 +1,22 @@
+# DAgger warm start: continue the previous round's adapter for 1 epoch on
+# (new relabelled turns + ~50 % of the old data); lower peak lr, longer warmup.
+#   --set init_adapter=<prev sft>/run/sft/best
+base_model: Qwen/Qwen3.5-4B
+base_model_name: Qwen/Qwen3.5-4B
+thinking: false
+max_len: 24576
+r: 32
+alpha: 64
+dropout: 0.05
+lr: 4.0e-5                   # 0.4x the from-scratch peak
+warmup: 0.1
+schedule: cosine
+epochs: 1
+batch_tokens: 24576
+grad_accum: 16
+max_grad_norm: 1.0
+wait_weight: null
+seed: 0
+eval_every: 25
+eval_limit: 200
+save_best: true

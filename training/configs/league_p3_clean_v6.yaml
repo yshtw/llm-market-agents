@@ -1,0 +1,39 @@
+# Clean un-collided Phase-3 benchmark of the current final pair (Seller v1 + Buyer _v6).
+# Unlike league_p3_v6_buyer (which put all 3 _v6 personas in the same market, causing self-collision),
+# this puts ONE final buyer seat (final_buyer_p1 = _v6 RACE_CROWD) in the realistic Phase-3
+# field alongside ob_g5e, greedy_buyer, ta_buyer_custom, and 6 reference buyers (exact 5x10 evaluation shape).
+name: league_p3_clean_v6
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  p3clean:
+    sellers:
+    - {agent: agents/final/seller, owner: student, count: 1}
+    - {agent: agents/_v4/seller, owner: league, count: 1}
+    - {agent: agents/_v0/seller, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_seller_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/seller, owner: ta, count: 1}
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - oracle: buyer
+      id: ob_g5e
+      params:
+        expect_frac: 1.0
+        crowd: 0.5
+        p_low: 0.05
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_buyer_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/buyer, count: 6}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

@@ -1,0 +1,57 @@
+# Teacher search g5 (11-27): greedy_buyer beats the g4 oracle by $8-21/market in every P3 league
+# (jobs 138-140), and the LLM buyer tracks its teacher, so the next lever is the teacher.
+# Greedy = take the max-gain deal at once. g5a/b/c move the oracle toward that through θ only:
+#   g5a  patience 1.0 everywhere, crowd 0, tie_band 0, no haggling (closest to greedy)
+#   g5b  g5a but stock-aware (crowd 0.5, the default)
+#   g5c  g5a with mild patience (0.9 -> 1.0)
+# All three keep the g4 budget plan (expect_frac 1.0). Pick the teacher by paired raw vs greedy and g4.
+name: teacher_g5
+phase: 3
+seed: 0
+seeds: 2
+mock_llm: false
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  g5:
+    sellers:
+    - {agent: agents/final/seller, owner: student, count: 1}
+    - {agent: agents/_v4/seller, owner: league, count: 1}
+    - {agent: agents/_v0/seller, owner: league, count: 1}
+    - {agent: training/configs/agents/ta_seller_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/seller, owner: ta, count: 1}
+    buyers:
+    - {agent: agents/final/buyer, owner: student, count: 1}
+    - {oracle: buyer, id: ob_g4, params: {expect_frac: 1.0}}
+    - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 1}
+    - oracle: buyer
+      id: ob_g5a
+      params:
+        expect_frac: 1.0
+        crowd: 0.0
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}
+    - oracle: buyer
+      id: ob_g5b
+      params:
+        expect_frac: 1.0
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [1.0, 1.0], oligopoly: [1.0, 1.0], scarce: [1.0, 1.0], balanced: [1.0, 1.0], competitive: [1.0, 1.0]}
+    - oracle: buyer
+      id: ob_g5c
+      params:
+        expect_frac: 1.0
+        crowd: 0.0
+        tie_band: 0.0
+        haggle: false
+        patience: {monopoly: [0.9, 1.0], oligopoly: [0.9, 1.0], scarce: [0.9, 1.0], balanced: [0.9, 1.0], competitive: [0.9, 1.0]}
+    - {agent: training/configs/agents/ta_buyer_custom, owner: ta, count: 1}
+    - {agent: agents/_ta/buyer, count: 3}
+parallel_markets: 3
+max_workers: 4
+call_timeout: 600
+save_trajectories: true

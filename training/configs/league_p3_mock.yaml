@@ -1,0 +1,33 @@
+# Phase-3 league (both sides students, both rooms on; ranked, no grade line) in mock form.
+# With the graded config's padding, phase-3 markets hold 5 student sellers and about 5
+# student + 5 reference buyers.
+name: league_p3_mock
+phase: 3
+seed: 0
+seeds: 3
+mock_llm: true
+standins: true
+base_config: configs/economy.yaml
+theta: training/configs/oracle_default.yaml
+items: scenarios/public/items_example.json
+output_dir: training/runs
+mixes:
+  mixed:
+    sellers:
+      - {oracle: seller, id: oracle_seller}
+      - {agent: agents/example_student/seller, lora: null, count: 2}
+      - {scripted: list_seller, id: list_seller, owner: league}
+      - {scripted: zi_seller, id: zi_seller, owner: league}
+    buyers:
+      - {oracle: buyer, id: oracle_buyer}
+      - {agent: agents/example_student/buyer, lora: null, count: 2}
+      - {scripted: greedy_buyer, id: greedy_buyer, owner: league, count: 2}
+      - {agent: agents/_ta/buyer, lora: null, count: 5}
+  selfplay:
+    sellers:
+      - {oracle: seller, id: oracle_seller}
+      - {oracle: seller, id: peer_seller, count: 4}
+    buyers:
+      - {oracle: buyer, id: oracle_buyer}
+      - {oracle: buyer, id: peer_buyer, count: 4}
+      - {agent: agents/_ta/buyer, lora: null, count: 5}
